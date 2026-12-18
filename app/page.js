@@ -12,7 +12,10 @@ const STAGES = [
 const colorOf = (s) => STAGES.find((x) => x.s === s)?.c || "#888";
 const OPEN = ["New", "Contacted", "Qualified", "Proposal"];
 const CUR = process.env.NEXT_PUBLIC_CURRENCY || "ILS";
-const money = (n) => new Intl.NumberFormat(undefined, { style: "currency", currency: CUR, maximumFractionDigits: 0 }).format(n || 0);
+const money = (n) =>
+  CUR === "ILS"
+    ? `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n || 0)} ₪`
+    : new Intl.NumberFormat(undefined, { style: "currency", currency: CUR, maximumFractionDigits: 0 }).format(n || 0);
 const today = () => new Date().toLocaleDateString("en-CA");
 const fmtDate = (d) => {
   if (!d) return "";
