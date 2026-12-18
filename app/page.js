@@ -22,8 +22,9 @@ const fmtDate = (d) => {
   const [y, m, day] = d.split("-").map(Number);
   return new Date(y, m - 1, day).toLocaleDateString(undefined, { month: "short", day: "numeric", year: y === new Date().getFullYear() ? undefined : "numeric" });
 };
-const BLANK = { name: "", company: "", email: "", phone: "", source: "", status: "New", value: "", followUp: "", notes: "" };
-const CSV_COLS = ["name", "company", "email", "phone", "source", "status", "value", "followUp", "notes", "createdAt"];
+const KINDS = ["קולי", "קוף", "וו", "למד", "יוד", "AI"];
+const BLANK = { name: "", company: "", email: "", phone: "", source: "", status: "New", kind: "", website: "", value: "", followUp: "", notes: "" };
+const CSV_COLS = ["name", "company", "email", "phone", "source", "status", "kind", "website", "value", "followUp", "notes", "createdAt"];
 
 function parseCSV(text) {
   const rows = []; let row = [], f = "", q = false;
@@ -51,6 +52,8 @@ function headerKey(h) {
   if (/email/.test(k)) return "email";
   if (/phone|mobile|tel/.test(k)) return "phone";
   if (/source|channel|origin/.test(k)) return "source";
+  if (/^(kind|type|category)$/.test(k)) return "kind";
+  if (/website|site|url|web/.test(k)) return "website";
   if (/status|stage/.test(k)) return "status";
   if (/value|amount|deal|budget|price/.test(k)) return "value";
   if (/follow|nextstep|due/.test(k)) return "followUp";
@@ -112,7 +115,7 @@ export default function Leads() {
     const needle = q.trim().toLowerCase();
     let r = all.filter((l) =>
       (stage === "All" || (stage === "Due" ? l.followUp && l.followUp <= t && OPEN.includes(l.status) : l.status === stage)) &&
-      (!needle || [l.name, l.company, l.email, l.phone, l.source, l.notes].some((v) => (v || "").toLowerCase().includes(needle)))
+      (!needle || [l.name, l.company, l.email, l.phone, l.source, l.kind, l.website, l.notes].some((v) => (v || "").toLowerCase().includes(needle)))
     );
     const { k, d } = sort;
     return [...r].sort((a, b) => {
@@ -252,7 +255,7 @@ export default function Leads() {
               <tbody>
                 {rows.map((l) => (
                   <tr key={l.id} onClick={() => setEdit({ ...BLANK, ...l })} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setEdit({ ...BLANK, ...l })}>
-                    <td data-l="Lead"><div className="nm">{l.name || "—"}</div>{l.company && <div className="co">{l.company}</div>}</td>
+                    <td data-l="Lead"><div className="nm">{l.name || "—"}</div>{l.company && <div className="co">{l.company}</div>}{l.kind && <div className="co">{l.kind}</div>}{l.website && <div className="co"><a href={l.website} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{l.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a></div>}</td>
                     <td data-l="Contact"><div className="ct">{l.email}</div><div className="ct">{l.phone}</div></td>
                     <td data-l="Stage"><span className="chip" style={{ "--c": colorOf(l.status) }}>{l.status}</span></td>
                     <td data-l="Source">{l.source}</td>
@@ -326,6 +329,10 @@ function Drawer({ lead, onClose, onSave, onDelete }) {
           <div className="two">
             <label htmlFor="f-value">Deal value ({CUR})<input id="f-value" inputMode="decimal" value={f.value} onChange={set("value")} placeholder="0" /></label>
             <label htmlFor="f-follow">Follow up on<input id="f-follow" type="date" value={f.followUp} onChange={set("followUp")} /></label>
+          </div>
+          <div className="two">
+            <label htmlFor="f-kind">Type<select id="f-kind" value={f.kind} onChange={set("kind")}><option value="">—</option>{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
+            <label htmlFor="f-website">Website<input id="f-website" type="url" inputMode="url" value={f.website} onChange={set("website")} placeholder="https://" /></label>
           </div>
           <label htmlFor="f-source">Source<input id="f-source" list="sources" value={f.source} onChange={set("source")} placeholder="Referral, website, cold call…" /></label>
           <datalist id="sources">{["Referral", "Website", "Cold call", "Cold email", "LinkedIn", "Instagram", "Event", "Ads"].map((s) => <option key={s} value={s} />)}</datalist>
