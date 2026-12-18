@@ -335,7 +335,7 @@ function Drawer({ lead, onClose, onSave, onDelete }) {
             <label htmlFor="f-website">Website<input id="f-website" type="url" inputMode="url" value={f.website} onChange={set("website")} placeholder="https://" /></label>
           </div>
           <label htmlFor="f-source">Source<input id="f-source" list="sources" value={f.source} onChange={set("source")} placeholder="Referral, website, cold call…" /></label>
-          <datalist id="sources">{["Referral", "Website", "Cold call", "Cold email", "LinkedIn", "Instagram", "Event", "Ads"].map((s) => <option key={s} value={s} />)}</datalist>
+          <datalist id="sources">{["Referral", "Website", "Cold call", "Cold email", "LinkedIn", "Instagram", "Event", "Ads", "קולי", "AI"].map((s) => <option key={s} value={s} />)}</datalist>
           <label htmlFor="f-notes">Notes<textarea id="f-notes" value={f.notes} onChange={set("notes")} placeholder="What they need, last conversation, next step…" /></label>
           {lead.id && <p className="meta">Added {new Date(lead.createdAt).toLocaleString()} · Updated {new Date(lead.updatedAt).toLocaleString()}</p>}
           {err && <p className="meta" style={{ color: "var(--warn)" }} role="alert">{err}</p>}
